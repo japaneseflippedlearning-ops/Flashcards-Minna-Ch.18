@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 第18課 · 暗記カード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0f172a;   /* dark background */
+            font-family: 'Segoe UI', 'Meiryo', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .flashcard-app {
+            max-width: 750px;
+            width: 100%;
+            background-color: #1e293b;   /* slate-800 */
+            border-radius: 36px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            padding: 28px 24px 32px 24px;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+        }
+
+        /* title */
+        .app-title {
+            text-align: center;
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            color: #fbbf24; /* amber-400 */
+            margin-bottom: 12px;
+            text-shadow: 0 2px 5px #00000030;
+            border-bottom: 2px solid #fbbf2430;
+            padding-bottom: 12px;
+            word-break: keep-all;
+        }
+        .app-title small {
+            font-size: 1rem;
+            color: #94a3b8;
+            display: block;
+            font-weight: 300;
+        }
+
+        /* progress & toggle row */
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a80;
+            padding: 12px 16px;
+            border-radius: 60px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #475569;
+        }
+
+        .counter {
+            background: #fbbf24;
+            color: #0f172a;
+            font-weight: 700;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 1.25rem;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 0 #b45309;
+        }
+
+        .toggle-btn {
+            background-color: #334155;
+            border: none;
+            color: #f1f5f9;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 8px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #fbbf2460;
+            box-shadow: 0 2px 0 #1e293b;
+        }
+        .toggle-btn:hover {
+            background-color: #475569;
+            color: #fbbf24;
+        }
+
+        /* main card */
+        .card {
+            background: #0f172a; /* dark base */
+            border-radius: 48px;
+            padding: 38px 20px 28px 20px;
+            margin-bottom: 20px;
+            border: 2px solid #fbbf2440;
+            box-shadow: inset 0 0 15px #00000060, 0 20px 30px -10px #020617;
+        }
+
+        .front, .back {
+            text-align: center;
+        }
+
+        .term {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.2;
+            color: #facc15; /* yellow emphasis */
+            text-shadow: 0 4px 0 #92400e;
+            word-break: break-word;
+        }
+        
+        .hint-reading {
+            font-size: 1.8rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .sample-box {
+            background: #1e293b;
+            border-left: 8px solid #fbbf24;
+            border-radius: 32px;
+            padding: 24px 20px;
+            margin: 20px 0 10px 0;
+            font-size: 1.4rem;
+            box-shadow: inset 0 0 0 1px #fbbf2410;
+        }
+
+        .sample-sentence {
+            font-weight: 500;
+            color: #e2e8f0;
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+        }
+        .sample-translation {
+            color: #a5b4fc;
+            font-style: italic;
+            font-size: 1.2rem;
+            border-top: 1px dashed #fbbf2440;
+            padding-top: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* answer buttons */
+        .difficulty-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 32px 0 10px;
+        }
+
+        .difficulty-btn {
+            background: #1e293b;
+            border: 2px solid #475569;
+            color: #f8fafc;
+            font-weight: 600;
+            font-size: 1.2rem;
+            padding: 14px 22px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            flex: 1 1 0;
+            min-width: 130px;
+            box-shadow: 0 5px 0 #0f172a;
+        }
+
+        .difficulty-btn.hard {
+            background: #b91c1c;
+            border-color: #fca5a5;
+        }
+        .difficulty-btn.unsure {
+            background: #b45309;
+            border-color: #fcd34d;
+        }
+        .difficulty-btn.easy {
+            background: #065f46;
+            border-color: #6ee7b7;
+        }
+
+        .difficulty-btn:hover {
+            filter: brightness(1.2);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #0f172a;
+        }
+
+        .view-answer-btn {
+            background: #fbbf24;
+            border: none;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 1.5rem;
+            padding: 18px 32px;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+            margin: 16px auto 0;
+            box-shadow: 0 8px 0 #b45309;
+            transition: 0.05s linear;
+            border: 1px solid #fde68a;
+        }
+        .view-answer-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #b45309;
+        }
+
+        .info-note {
+            color: #94a3b8;
+            text-align: center;
+            margin: 25px 0 5px;
+            font-size: 0.95rem;
+        }
+
+        hr {
+            border: 1px solid #334155;
+            margin: 12px 0;
+        }
+
+        /* reset small */
+        .reset-area {
+            display: flex;
+            justify-content: center;
+        }
+        .reset-btn {
+            background: none;
+            border: 2px solid #475569;
+            color: #9ca3af;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .reset-btn:hover {
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+<div class="flashcard-app" id="app">
+    <!-- title -->
+    <div class="app-title">
+        みんなの日本語 第18課
+        <small>🔁 間隔反復 Flashcards</small>
+    </div>
+
+    <!-- progress & toggle -->
+    <div class="progress-row">
+        <span class="counter" id="progressCounter">0 / 31</span>
+        <button class="toggle-btn" id="directionToggle">🇯🇵 → 🇬🇧</button>
+    </div>
+
+    <!-- flashcard area -->
+    <div class="card" id="card">
+        <!-- front (question) -->
+        <div id="frontPanel" class="front">
+            <div class="term" id="questionTerm">日本語</div>
+            <button class="view-answer-btn" id="viewAnswerBtn">👀 答えを見る</button>
+        </div>
+
+        <!-- back (answer + sample + buttons) -->
+        <div id="backPanel" class="back hidden">
+            <div class="term" id="answerTerm">word</div>
+            <div id="readingHint" class="hint-reading"></div>
+            <div class="sample-box">
+                <div class="sample-sentence" id="sampleSentence">例文が出ます</div>
+                <div class="sample-translation" id="sampleTranslation">translation</div>
+            </div>
+            <div class="difficulty-options">
+                <button class="difficulty-btn hard" data-level="hard">🔥 むずかしい</button>
+                <button class="difficulty-btn unsure" data-level="unsure">🤔 ちょっと不安</button>
+                <button class="difficulty-btn easy" data-level="easy">⚡ 簡単</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- tiny legend -->
+    <div class="info-note">
+        ⚡簡単(25) · 🤔不安(7) · 🔥難しい(3)
+    </div>
+    <hr>
+    <div class="reset-area">
+        <button class="reset-btn" id="resetBtn">🔄 最初からやり直す</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---------- vocabulary data: Chapter 18 (Minna no Nihongo 2nd ed.) ----------
+    // Added reading (hiragana) for each kanji word
+    const vocabData = [
+        { japanese: "できます", reading: "できます", english: "can do; be able to", sentence: "日本語ができます。", translation: "I can speak Japanese." },
+        { japanese: "洗います", reading: "あらいます", english: "to wash", sentence: "皿を洗います。", translation: "I wash the dishes." },
+        { japanese: "引きます", reading: "ひきます", english: "to pull; to play (string instrument)", sentence: "ギターを引きます。", translation: "I play the guitar." },
+        { japanese: "歌います", reading: "うたいます", english: "to sing", sentence: "カラオケで歌います。", translation: "I sing at karaoke." },
+        { japanese: "集めます", reading: "あつめます", english: "to collect", sentence: "切手を集めています。", translation: "I collect stamps." },
+        { japanese: "捨てます", reading: "すてます", english: "to throw away", sentence: "ゴミを捨ててください。", translation: "Please throw away the trash." },
+        { japanese: "換えます", reading: "かえます", english: "to exchange; to change", sentence: "電車を換えます。", translation: "I change trains." },
+        { japanese: "運転します", reading: "うんてんします", english: "to drive", sentence: "車を運転します。", translation: "I drive a car." },
+        { japanese: "予約します", reading: "よやくします", english: "to reserve", sentence: "ホテルを予約します。", translation: "I reserve a hotel." },
+        { japanese: "ピアノ", reading: "ピアノ", english: "piano", sentence: "毎日ピアノを練習します。", translation: "I practice piano every day." },
+        { japanese: "メートル", reading: "メートル", english: "meter", sentence: "100メートル走ります。", translation: "I run 100 meters." },
+        { japanese: "現金", reading: "げんきん", english: "cash", sentence: "現金で払います。", translation: "I pay in cash." },
+        { japanese: "趣味", reading: "しゅみ", english: "hobby", sentence: "趣味は写真です。", translation: "My hobby is photography." },
+        { japanese: "日記", reading: "にっき", english: "diary", sentence: "毎日日記をつけます。", translation: "I write in my diary every day." },
+        { japanese: "お祈り", reading: "おいのり", english: "prayer", sentence: "毎朝お祈りをします。", translation: "I pray every morning." },
+        { japanese: "動物", reading: "どうぶつ", english: "animal", sentence: "動物が好きです。", translation: "I like animals." },
+        { japanese: "馬", reading: "うま", english: "horse", sentence: "馬に乗ります。", translation: "I ride a horse." },
+        { japanese: "インターネット", reading: "インターネット", english: "internet", sentence: "インターネットで調べます。", translation: "I research on the internet." },
+        { japanese: "社長", reading: "しゃちょう", english: "company president", sentence: "社長に会います。", translation: "I meet the company president." },
+        { japanese: "部長", reading: "ぶちょう", english: "department manager", sentence: "部長と話します。", translation: "I talk with the department manager." },
+        { japanese: "課長", reading: "かちょう", english: "section manager", sentence: "課長の指示を待ちます。", translation: "I wait for the section manager's instructions." },
+        { japanese: "特に", reading: "とくに", english: "especially", sentence: "特に何もありません。", translation: "There's nothing in particular." },
+        { japanese: "へえ", reading: "へえ", english: "wow; oh really?", sentence: "へえ、すごいですね。", translation: "Wow, that's amazing." },
+        { japanese: "それは面白いですね。", reading: "それはおもしろいですね。", english: "That's interesting.", sentence: "それは面白いですね。もっと聞かせてください。", translation: "That's interesting. Please tell me more." },
+        { japanese: "なかなか", reading: "なかなか", english: "quite; very; (not) easily", sentence: "なかなか上手です。", translation: "You're quite good." },
+        { japanese: "本当ですか。", reading: "ほんとうですか。", english: "Really?", sentence: "本当ですか。信じられない。", translation: "Really? I can't believe it." },
+        { japanese: "ぜひ", reading: "ぜひ", english: "by all means", sentence: "ぜひ来てください。", translation: "Please by all means come." },
+        { japanese: "故郷", reading: "こきょう", english: "hometown", sentence: "故郷は北海道です。", translation: "My hometown is Hokkaido." },
+        { japanese: "ビートルズ", reading: "ビートルズ", english: "The Beatles", sentence: "ビートルズの音楽が好きです。", translation: "I like The Beatles' music." },
+        { japanese: "秋葉原", reading: "あきはばら", english: "Akihabara", sentence: "秋葉原で電気製品を買います。", translation: "I buy electronics in Akihabara." }
+    ];
+
+    // ---------- SRS queue class (fixed spacing logic) ----------
+    class SRSQueue {
+        constructor(items, direction) {
+            this.originalItems = items.map((item, idx) => ({ ...item, id: idx }));
+            this.direction = direction || 'jp2en';
+            
+            // Queue = list of ids ready to be reviewed now
+            this.queue = [];        
+            // Waiting room = { id, remainingDelay } (number of turns before returning to queue)
+            this.waitingRoom = new Map(); // id -> { remainingDelay, baseInterval }
+            
+            this.currentIndex = 0;
+            this.initQueue();
+        }
+
+        initQueue() {
+            // random shuffle original ids
+            const ids = this.originalItems.map(i => i.id);
+            for (let i = ids.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [ids[i], ids[j]] = [ids[j], ids[i]];
+            }
+            this.queue = [...ids];
+            this.waitingRoom.clear();
+            this.currentIndex = 0;
+        }
+
+        // get current item 
+        getCurrentItem() {
+            if (this.queue.length === 0) {
+                // No cards ready; check if waiting room has cards (they will be moved by _tick before being ready, but we must try promote)
+                this._promoteWaiting();
+                if (this.queue.length === 0) return null;
+            }
+            
+            // Ensure currentIndex is valid
+            if (this.currentIndex >= this.queue.length) {
+                this.currentIndex = 0;
+            }
+            
+            const itemId = this.queue[this.currentIndex];
+            return this.originalItems.find(i => i.id === itemId);
+        }
+
+        // record answer and move card to waiting room with appropriate delay
+        recordAnswer(level) {
+            if (this.queue.length === 0) return;
+
+            const itemId = this.queue[this.currentIndex];
+            
+            // Remove from queue
+            this.queue.splice(this.currentIndex, 1);
+            
+            // Determine delay based on level
+            let delay = 3;  // hard default
+            if (level === 'hard') delay = 3;
+            else if (level === 'unsure') delay = 7;
+            else if (level === 'easy') delay = 25;
+            
+            // Store in waiting room with remaining delay (we'll decrement each turn)
+            // We add +1 because we will decrement immediately after (to make the count consistent)
+            this.waitingRoom.set(itemId, { remaining: delay, base: delay });
+            
+            // Decrement waiting room counters (tick) and promote any that reach 0
+            this._tickWaitingRoom();
+            
+            // Adjust currentIndex if queue is now empty
+            if (this.queue.length === 0) {
+                this.currentIndex = 0;
+            } else if (this.currentIndex >= this.queue.length) {
+                this.currentIndex = this.queue.length - 1;
+            }
+        }
+
+        // Decrement all waiting room counters and move those with remaining <= 0 back to queue
+        _tickWaitingRoom() {
+            const toPromote = [];
+            for (let [id, { remaining, base }] of this.waitingRoom.entries()) {
+                const newRemaining = remaining - 1;
+                if (newRemaining <= 0) {
+                    toPromote.push(id);
+                } else {
+                    this.waitingRoom.set(id, { remaining: newRemaining, base });
+                }
+            }
+            
+            // Remove promoted from waiting room and add to queue
+            toPromote.forEach(id => {
+                this.waitingRoom.delete(id);
+                this.queue.push(id);
+            });
+            
+            // Shuffle queue to keep randomness? Not necessary, but we want order random. Already initially shuffled, new cards appended.
+            // To avoid predictable order, we can shuffle the queue after promotions.
+            this._shuffleQueue();
+        }
+        
+        // Separate promote function for when we need to check before getCurrentItem
+        _promoteWaiting() {
+            this._tickWaitingRoom();
+        }
+        
+        _shuffleQueue() {
+            // Fisher-Yates shuffle of the queue array
+            for (let i = this.queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [this.queue[i], this.queue[j]] = [this.queue[j], this.queue[i]];
+            }
+            // Reset currentIndex to 0 after shuffle for simplicity
+            this.currentIndex = 0;
+        }
+
+        totalPending() {
+            return this.queue.length + this.waitingRoom.size;
+        }
+
+        currentPosition() {
+            return this.queue.length > 0 ? this.currentIndex + 1 : 0;
+        }
+
+        reset() {
+            this.initQueue();
+        }
+
+        setDirection(dir) {
+            this.direction = dir;
+        }
+    }
+
+    // ---------- App ----------
+    const app = {
+        // DOM elements
+        progressSpan: document.getElementById('progressCounter'),
+        toggleBtn: document.getElementById('directionToggle'),
+        frontPanel: document.getElementById('frontPanel'),
+        backPanel: document.getElementById('backPanel'),
+        questionTerm: document.getElementById('questionTerm'),
+        answerTerm: document.getElementById('answerTerm'),
+        readingHint: document.getElementById('readingHint'),
+        sampleSentence: document.getElementById('sampleSentence'),
+        sampleTranslation: document.getElementById('sampleTranslation'),
+        viewAnswerBtn: document.getElementById('viewAnswerBtn'),
+        hardBtn: document.querySelector('.difficulty-btn.hard'),
+        unsureBtn: document.querySelector('.difficulty-btn.unsure'),
+        easyBtn: document.querySelector('.difficulty-btn.easy'),
+        resetBtn: document.getElementById('resetBtn'),
+
+        srs: null,
+        currentDirection: 'jp2en',
+
+        init() {
+            this.srs = new SRSQueue(vocabData, this.currentDirection);
+            this.updateToggleText();
+            this.renderFront();
+
+            this.viewAnswerBtn.addEventListener('click', () => this.showBack());
+            this.hardBtn.addEventListener('click', () => this.handleDifficulty('hard'));
+            this.unsureBtn.addEventListener('click', () => this.handleDifficulty('unsure'));
+            this.easyBtn.addEventListener('click', () => this.handleDifficulty('easy'));
+            this.toggleBtn.addEventListener('click', () => this.toggleDirection());
+            this.resetBtn.addEventListener('click', () => this.resetSession());
+
+            this.updateProgress();
+        },
+
+        toggleDirection() {
+            this.currentDirection = this.currentDirection === 'jp2en' ? 'en2jp' : 'jp2en';
+            this.srs.setDirection(this.currentDirection);
+            this.updateToggleText();
+            if (!this.backPanel.classList.contains('hidden')) {
+                this.frontPanel.classList.remove('hidden');
+                this.backPanel.classList.add('hidden');
+            }
+            this.renderFront();
+        },
+
+        updateToggleText() {
+            this.toggleBtn.innerText = this.currentDirection === 'jp2en' ? '🇯🇵 → 🇬🇧' : '🇬🇧 → 🇯🇵';
+        },
+
+        renderFront() {
+            const item = this.srs.getCurrentItem();
+            if (!item) {
+                this.questionTerm.innerText = "🎉 おわり！ 全単語マスター";
+                this.viewAnswerBtn.disabled = true;
+                this.updateProgress();
+                return;
+            }
+            this.viewAnswerBtn.disabled = false;
+            if (this.currentDirection === 'jp2en') {
+                this.questionTerm.innerText = item.japanese;
+            } else {
+                this.questionTerm.innerText = item.english;
+            }
+            this.updateProgress();
+        },
+
+        showBack() {
+            const item = this.srs.getCurrentItem();
+            if (!item) return;
+
+            // Fill answer term
+            if (this.currentDirection === 'jp2en') {
+                this.answerTerm.innerText = item.english;
+            } else {
+                this.answerTerm.innerText = item.japanese;
+            }
+            
+            // Show reading (hiragana) if the term contains kanji, but we always display reading field.
+            // For non-kanji words, reading is same as word, but it's fine.
+            this.readingHint.innerText = item.reading;  // always show reading as requested
+            
+            this.sampleSentence.innerText = item.sentence;
+            this.sampleTranslation.innerText = item.translation;
+
+            this.frontPanel.classList.add('hidden');
+            this.backPanel.classList.remove('hidden');
+        },
+
+        handleDifficulty(level) {
+            this.srs.recordAnswer(level);
+
+            this.frontPanel.classList.remove('hidden');
+            this.backPanel.classList.add('hidden');
+
+            this.renderFront();
+
+            if (this.srs.totalPending() === 0) {
+                this.questionTerm.innerText = "✨ 完璧！ 全問終了 ✨";
+                this.viewAnswerBtn.disabled = true;
+            }
+            this.updateProgress();
+        },
+
+        updateProgress() {
+            const total = this.srs.totalPending();
+            const current = this.srs.currentPosition();
+            if (total === 0) {
+                this.progressSpan.innerText = `0 / 0`;
+            } else {
+                this.progressSpan.innerText = `${current} / ${total}`;
+            }
+        },
+
+        resetSession() {
+            this.srs.reset();
+            this.frontPanel.classList.remove('hidden');
+            this.backPanel.classList.add('hidden');
+            this.renderFront();
+            this.updateProgress();
+        }
+    };
+
+    app.init();
+})();
+</script>
+</body>
+</html>
